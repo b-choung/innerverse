@@ -21,16 +21,16 @@ Innerverse는 사주, 서양 점성술, MBTI라는 서로 다른 해석 체계�
 ## Documentation map
 | Document | When to read |
 |---|---|
-| [product](docs/product.md) | 기능 기획, 범위 결정 |
-| [brand](docs/brand.md) | 브랜드, 네이밍, 카피 |
-| [design system](docs/design_system.md) | 모든 UI 구현 |
-| [UX flow](docs/ux_flow.md) | 라우팅, 화면, 사용자 흐름 |
-| [architecture](docs/architecture.md) | 기술 설계, API, 저장 |
-| [domain model](docs/domain_model.md) | 계산, 데이터 계약 |
-| [interpretation](docs/interpretation.md) | LLM, 프롬프트, 검증 |
-| [content guide](docs/content_guide.md) | 사용자에게 노출되는 문장 |
-| [roadmap](docs/roadmap.md) | 단계별 범위, 완료 조건 |
-| [workflow](docs/workflow.md) | 작업 시작, 리뷰, 커밋 |
+| [product](docs/PRODUCT.md) | 기능 기획, 범위 결정 |
+| [brand](docs/BRAND.md) | 브랜드, 네이밍, 카피 |
+| [design system](docs/DESIGN_SYSTEM.md) | 모든 UI 구현 |
+| [UX flow](docs/UX_FLOW.md) | 라우팅, 화면, 사용자 흐름 |
+| [architecture](docs/ARCHITECTURE.md) | 기술 설계, API, 저장 |
+| [domain model](docs/DOMAIN_MODEL.md) | 계산, 데이터 계약 |
+| [interpretation](docs/INTERPRETATION.md) | LLM, 프롬프트, 검증 |
+| [content guide](docs/CONTENT_GUIDE.md) | 사용자에게 노출되는 문장 |
+| [roadmap](docs/ROADMAP.md) | 단계별 범위, 완료 조건 |
+| [workflow](docs/WORKFLOW.md) | 작업 시작, 리뷰, 커밋 |
 
 ## Start here
 현재 저장소를 조사하고 roadmap의 Phase 0만 계획한다. 초기 파일이 없으면 이를 명시한다. 패키지 설치나 코드 변경은 계획 승인 후 진행한다. 실제 계산 엔진 및 LLM 연동 전에는 명확히 표시한 가상 fixture를 사용한다.
