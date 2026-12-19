@@ -1,0 +1,39 @@
+# UX and information architecture
+
+## Routes (proposed)
+| Route | Purpose |
+|---|---|
+| / | 랜딩, 3개 관점, 2027 캠페인 |
+| /explore | 단계별 출생 정보 입력 |
+| /report | 종합 리포트 및 Intersection |
+| /report/saju | 사주 상세 |
+| /report/astrology | 출생 차트 상세 |
+| /report/personality | MBTI 상세 |
+| /report/year-ahead | 연도별 테마 |
+| /about | 해석 체계 및 한계, 개인정보 안내 |
+
+후속: /connection, /oracle. 개인정보를 URL에 넣지 않는다.
+
+## Landing hierarchy
+Header → Hero(Discover the universe within you.) → Three perspectives → Intersection 미리보기 → 2027 special edition → 방법론 및 한계 → Footer. 메인 CTA는 /explore. 가상 예시는 명시한다.
+
+## Input flow
+1. 생년월일, 양력/음력, 음력 윤달 여부.
+2. 출생 시간(모름 가능), 출생 도시, 시간대 확인.
+3. MBTI(모름 가능), 관심 분야(선택).
+4. 입력 요약 및 데이터 사용 안내, 외부 해석 요청 동의.
+이전 단계로 이동해도 입력 유지. 정확하지 않은 시간은 확정값으로 취급하지 않는다. 도시 검색 실패 시 시간대/좌표를 확인하거나 계산 보류.
+
+## Report hierarchy
+프로필 요약 → 3개 독립 결과 → 교차 해석 → 주제별 성찰 → 2027 테마 → 입력 수정/삭제. 각 주장에 근거 출처를 표시한다. MBTI 미입력 시 두 관점만 비교하고 누락 이유를 표시한다.
+
+## States
+- No profile: 입력 CTA.
+- Calculating: 계산 진행, 중복 제출 방지.
+- Partial: 가능한 결과만 표시, 누락 필드 설명.
+- Interpretation unavailable: 계산 결과 유지, 재시도.
+- Stale: 입력 수정 시 이전 리포트 무효화.
+- Demo: 모든 화면에 가상 예시 표시.
+
+## Acceptance
+모바일/키보드로 전체 흐름 완료 가능. 새로고침 후 저장 정책대로 복원. 삭제하면 로컬 정보 제거. 외부 전송 동의 없이 LLM 호출 금지.

@@ -1,0 +1,36 @@
+# Technical architecture
+
+## Proposed stack
+Next.js App Router, TypeScript strict, Tailwind CSS, shadcn/ui, SVG, 필요 시 Framer Motion. 기존 저장소 버전을 우선 확인하고 신규 설치는 호환성을 검토한다. LLM은 Claude API 후보이며 모델 ID는 설정으로 관리한다. 사주/점성술 라이브러리는 아직 미선정이다.
+
+## Structure
+```text
+src/
+  app/                 # routes, server handlers
+  components/ui/       # shared primitives
+  features/profile/    # form, local persistence
+  features/saju/       # engine adapter, presentation
+  features/astrology/
+  features/personality/
+  features/report/
+  lib/domain/          # schemas, shared types
+  lib/interpretation/  # server-only prompt and validation
+  lib/storage/         # versioned storage
+  styles/              # design tokens
+  fixtures/            # synthetic examples
+```
+
+## Data flow
+Input → validate/normalize → deterministic adapters → canonical profile → optional server LLM → validate report → render. UI에서 계산 공식을 중복 구현하지 않는다. 각 adapter는 독립 테스트 가능해야 한다.
+
+## Boundaries
+서버 컴포넌트 기본, 입력·차트 조작만 client. API 키는 서버 전용 환경 변수, NEXT_PUBLIC 금지. LLM 요청은 서버에서 스키마 검증, 크기 제한, timeout, rate limit 적용. MVP는 계정/DB 없음. 외부 계산이 필요한 라이브러리는 별도 검토 후 결정한다.
+
+## Storage and privacy
+localStorage는 opt-in 저장, schemaVersion 포함. 원본 출생 정보와 리포트 분리. 브라우저 저장은 암호화된 비밀 저장소가 아님을 안내한다. 외부 요청에는 가능하면 파생된 결과만 전송하고 생년월일/정확한 출생 위치는 제외한다. 서버 로그·분석 도구에 입력값 기록 금지. 공급자 데이터 보존 정책은 공개 전 확인한다.
+
+## Quality
+공통 UI는 shadcn 기반, 단일 컴포넌트 200줄 이내를 기본 목표로 하되 응집도를 해치는 분리는 피한다. 타입 단언과 any 남용 금지. 테스트: 단위(계산/스키마), 통합(API/저장), E2E(입력/결과/오류), 접근성. 실제 명령은 package.json 확인 후 실행한다.
+
+## Library evaluation gate
+만세력: 절기, 음력/윤달, 일주 경계, 시간대 지원. 점성술: ephemeris 정확성, 하우스, 라이선스, 배포 환경. Swiss Ephemeris는 라이선스 조건을 검토하기 전 채택하지 않는다. 신뢰할 수 있는 기준 데이터와 비교하고 차이를 기록한다.
