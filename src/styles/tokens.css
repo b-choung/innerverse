@@ -1,0 +1,11 @@
+/* 색상의 단일 원천. 값과 용도는 docs/design_system.md 참조. */
+:root {
+  --background: #f5f2eb;
+  --surface: #e7e1d5;
+  --foreground: #282c26; /* 본문, CTA */
+  --accent: #777f69; /* 세이지: 큰 글자와 장식만 */
+  --gold: #b49a6c; /* 장식 전용: 의미 전달 금지 (대비 2.41) */
+  --muted-foreground: #555b50; /* 보조 본문, 입력 테두리 */
+  --border: #d6d0c3; /* 구분선만 */
+  --error: #9b3d35;
+}
