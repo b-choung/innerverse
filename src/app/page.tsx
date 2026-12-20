@@ -8,17 +8,17 @@ const PERSPECTIVES = [
   {
     name: "Saju",
     korean: "사주",
-    text: "태어난 연·월·일·시의 간지로 읽는 명리학의 관점. 타고난 흐름과 균형이라는 상징을 살펴봅니다.",
+    text: "태어난 연·월·일·시의 간지로 읽는 명리학의 관점. 타고난 흐름과 균형을 읽어 드립니다.",
   },
   {
     name: "Astrology",
     korean: "서양 점성술",
-    text: "태어난 순간의 하늘을 상징의 지도로 읽는 관점. 자기표현과 관계의 테마를 살펴봅니다.",
+    text: "태어난 순간의 하늘을 상징의 지도로 읽는 관점. 자신을 드러내고 관계 맺는 법을 읽어 드립니다.",
   },
   {
     name: "Personality",
     korean: "MBTI",
-    text: "직접 고른 유형으로 돌아보는 선호의 관점. 에너지를 쓰고 결정하는 방식을 살펴봅니다.",
+    text: "직접 고른 유형으로 돌아보는 선호의 관점. 힘을 쓰고 결정하는 방식을 짚어 드립니다.",
   },
 ];
 
@@ -67,8 +67,7 @@ export default function Home() {
             당신 안에는 하나의 우주가 있습니다.
           </p>
           <p className="mt-4 max-w-reading">
-            사주, 서양 점성술, MBTI. 서로 다른 세 가지 관점을 나란히 두고, 닮은
-            점과 엇갈리는 점을 살펴보며 자신을 탐구해 보세요.
+            사주, 서양 점성술, MBTI. 세 가지를 함께 읽어, 지금 당신에게 맞는 답을 먼저 드립니다. 왜 그런지는 닮은 점과 엇갈리는 점으로 보여 드립니다.
           </p>
           <Button asChild className="mt-8">
             <Link href="/explore">나의 세계 탐험하기</Link>
@@ -135,8 +134,7 @@ export default function Home() {
           title="The Year Ahead — 2027"
         />
         <p className="mt-4 max-w-reading">
-          새해를 예언하지 않습니다. 상징적인 테마를 빌려 지난해를 돌아보고,
-          새해에 품을 질문을 골라 봅니다.
+          새해의 사건을 장담하지는 않습니다. 대신 올해 무엇을 키우고 무엇을 내려놓을지, 세 관점으로 답해 드립니다.
         </p>
         <ul className="mt-8 space-y-3 font-display text-section">
           {YEAR_QUESTIONS.map((question) => (
