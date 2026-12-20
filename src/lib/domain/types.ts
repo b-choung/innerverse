@@ -14,7 +14,11 @@ export type BirthInput = {
   mbti: string;
 };
 
-export type Evidence = { id: string; system: System; label: string; value: string };
+// 출생 시간을 모를 때 계산에 쓰는 시간.
+export const DEFAULT_BIRTH_TIME = "12:00";
+
+// assumed: 기본 시간을 가정해 나온 값.
+export type Evidence = { id: string; system: System; label: string; value: string; assumed?: boolean };
 
 export type EngineResult<T> = {
   status: "complete" | "partial" | "unavailable";

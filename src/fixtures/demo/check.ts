@@ -23,7 +23,20 @@ for (const { name, input, engines, report } of [fullProfile, partialProfile]) {
   }
   for (const item of [...report.topics, ...(report.yearAhead?.themes ?? [])]) grounded(item.evidenceIds);
 
-  if (input.time === null) assert.ok(!evidence.has("astro:ascendant"), `${name}: 시간 모름인데 상승궁 있음`);
+  const all = Object.values(engines).flatMap((e) => e.evidence);
+  const assumed = new Set(all.filter((e) => e.assumed).map((e) => e.id));
+  if (input.time === null) {
+    for (const item of all.filter((e) => e.id === "astro:ascendant" || e.id === "saju:hour")) {
+      assert.ok(item.assumed, `${name}: 시간 모름인데 ${item.id}가 확정값`);
+    }
+  }
+  const summaries = [
+    report.archetype,
+    ...report.intersections.filter((i) => i.kind !== "insufficient"),
+    ...report.topics,
+    ...(report.yearAhead?.themes ?? []),
+  ];
+  assert.ok(!summaries.some((s) => s.evidenceIds.some((id) => assumed.has(id))), `${name}: 가정값을 종합 해석의 근거로 사용`);
 }
 
 console.log("demo fixtures ok");

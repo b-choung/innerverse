@@ -12,7 +12,7 @@ type BirthInput = {
   place: { label: string; latitude: number; longitude: number; timezone: string };
   mbti: string;
 };
-type Evidence = { id: string; system: 'saju' | 'astrology' | 'mbti'; label: string; value: string };
+type Evidence = { id: string; system: 'saju' | 'astrology' | 'mbti'; label: string; value: string; assumed?: boolean };
 type EngineResult<T> = {
   status: 'complete' | 'partial' | 'unavailable';
   data: T | null;
@@ -27,11 +27,14 @@ type EngineResult<T> = {
 ## 입력 필수 여부
 2026-12-20 결정: 출생 시간만 '모름'을 허용하고 나머지 입력(생년월일, 양력/음력, 음력의 윤달 여부, 출생 도시와 시간대, MBTI)은 필수다. 관심 분야는 선택이다. 대안: MBTI 모름 허용(두 관점만 비교). 영향: MBTI를 모르는 사용자는 리포트를 만들 수 없고, 부분 결과는 출생 시간 모름에서만 발생한다.
 
+## 출생 시간 모름
+2026-12-20 결정: 출생 시간을 모르면 12:00(출생 지역의 현지 시각)을 기본 시간으로 계산한다. 입력은 `time: null`, `timePrecision: 'unknown'`으로 그대로 두고 adapter가 기본 시간을 적용하며 methodVersion에 기록한다. 시간에 의존하는 evidence(시주, 상승궁, 하우스, 달 등)는 `assumed: true`로 두고 화면에 '기본 시간 가정'을 표시한다. 가정값은 공통점·차이점, 아키타입, 주제별 성찰, 연도별 테마의 근거로 쓰지 않는다. 대안: 해당 값 미제공. 영향: 가정값(특히 상승궁·하우스)은 실제와 다를 가능성이 높다.
+
 ## Saju
 연·월·일·시주(천간/지지), 오행, 십성, 지장간을 단계적으로 모델링. 대운·세운은 별도 확장. 입춘 및 절입 기준, 자시 일주 변경, 표준시/진태양시 적용 여부를 methodVersion에 명시한다. 학파 차이가 있는 규칙은 결정 전 문서화. 대운 계산에 필요한 추가 입력은 목적과 이유를 안내한 뒤 별도 수집한다.
 
 ## Astrology
-행성의 황경, 별자리, 역행 여부, 상승궁, MC, 하우스, 애스펙트. 초기 제안은 tropical zodiac 및 Placidus houses이며 확정 전 검증한다. 극지방 등 계산 불가 시 명시적 fallback 또는 unavailable. 출생 시간 모름 시 상승궁/하우스 미제공, 달 등 시간에 따라 달라지는 값은 범위 또는 보류. 역사적 시간대/DST 고려.
+행성의 황경, 별자리, 역행 여부, 상승궁, MC, 하우스, 애스펙트. 초기 제안은 tropical zodiac 및 Placidus houses이며 확정 전 검증한다. 극지방 등 계산 불가 시 명시적 fallback 또는 unavailable. 출생 시간 모름 시의 처리는 아래 '출생 시간 모름'을 따른다. 역사적 시간대/DST 고려.
 
 ## MBTI
 사용자가 직접 입력한 유형과 선호 설명만 제공. 생년월일로 유형 추론 금지. 공식 검사 문항 복제 금지. 필수 입력. 상표·콘텐츠 사용 조건 검토.

@@ -107,7 +107,7 @@ export const fullProfile: DemoProfile = {
   },
 };
 
-// 출생 시간 모름: 부분 결과 화면 확인용.
+// 출생 시간 모름: 기본 시간 가정 표시 확인용.
 export const partialProfile: DemoProfile = {
   demo: true,
   name: "가상 프로필 B",
@@ -122,13 +122,20 @@ export const partialProfile: DemoProfile = {
   engines: {
     saju: engine(
       "partial",
-      [{ id: "saju:day-master", system: "saju", label: "일간 (예시)", value: "정화" }],
-      ["출생 시간이 없어 시주는 제공하지 않습니다."],
+      [
+        { id: "saju:day-master", system: "saju", label: "일간 (예시)", value: "정화" },
+        { id: "saju:hour", system: "saju", label: "시주 (예시)", value: "병오", assumed: true },
+      ],
+      ["출생 시간이 없어 낮 12시를 가정했습니다. 시주는 실제와 다를 수 있습니다."],
     ),
     astrology: engine(
       "partial",
-      [{ id: "astro:sun", system: "astrology", label: "태양 (예시)", value: "전갈자리" }],
-      ["출생 시간이 없어 상승궁과 하우스는 제공하지 않습니다.", "달의 위치는 시간에 따라 달라질 수 있어 보류합니다."],
+      [
+        { id: "astro:sun", system: "astrology", label: "태양 (예시)", value: "전갈자리" },
+        { id: "astro:moon", system: "astrology", label: "달 (예시)", value: "양자리", assumed: true },
+        { id: "astro:ascendant", system: "astrology", label: "상승궁 (예시)", value: "물병자리", assumed: true },
+      ],
+      ["출생 시간이 없어 낮 12시를 가정했습니다. 상승궁, 하우스, 달은 실제와 다를 수 있습니다."],
     ),
     mbti: engine("complete", [{ id: "mbti:type", system: "mbti", label: "직접 입력한 유형 (예시)", value: "ENFP" }]),
   },
@@ -142,14 +149,21 @@ export const partialProfile: DemoProfile = {
     perspectives: [
       {
         system: "saju",
-        claims: [{ text: "명리학에서는 정화를 가까이를 밝히는 불의 상징으로 해석합니다.", evidenceIds: ["saju:day-master"] }],
-        limitations: ["시주 없이 살펴본 부분 해석입니다."],
+        claims: [
+          { text: "명리학에서는 정화를 가까이를 밝히는 불의 상징으로 해석합니다.", evidenceIds: ["saju:day-master"] },
+          { text: "낮 12시를 가정하면, 병오 시주는 활기를 드러내는 테마로 읽어 볼 수 있습니다.", evidenceIds: ["saju:hour"] },
+        ],
+        limitations: ["시주는 가정한 시간에 따른 값입니다."],
         reflectionQuestion: "내가 온기를 건네는 순간은 언제인가요?",
       },
       {
         system: "astrology",
-        claims: [{ text: "서양 점성술에서는 전갈자리 태양을 깊이 파고드는 테마로 읽습니다.", evidenceIds: ["astro:sun"] }],
-        limitations: ["태양의 별자리만 살펴본 부분 해석입니다."],
+        claims: [
+          { text: "서양 점성술에서는 전갈자리 태양을 깊이 파고드는 테마로 읽습니다.", evidenceIds: ["astro:sun"] },
+          { text: "낮 12시를 가정하면, 양자리 달은 먼저 움직이고 싶은 마음을 상징합니다.", evidenceIds: ["astro:moon"] },
+          { text: "낮 12시를 가정하면, 물병자리 상승궁은 거리를 두고 살피는 첫인상으로 읽습니다.", evidenceIds: ["astro:ascendant"] },
+        ],
+        limitations: ["일부 배치만 살펴본 것이며 차트 전체의 해석이 아닙니다."],
         reflectionQuestion: "오래 마음을 붙들고 있는 질문이 있나요?",
       },
       {
@@ -170,12 +184,25 @@ export const partialProfile: DemoProfile = {
       {
         kind: "insufficient",
         theme: "관계를 맺는 방식",
-        explanation: "출생 시간이 없어 상승궁을 비교할 근거가 부족합니다.",
+        explanation: "상승궁은 기본 시간을 가정한 값이라 비교의 근거로 쓰지 않습니다.",
         evidenceIds: [],
         reflectionQuestion: "스스로 관찰한 나의 소통 방식은 어떤가요?",
       },
     ],
-    topics: [],
-    limitations: ["모든 내용은 화면 확인을 위해 지어낸 예시입니다.", "출생 시간이 없어 일부 결과는 제공하지 않습니다."],
+    topics: [
+      { section: "The Self", text: "가까운 곳을 밝히며 깊이 살피는 모습이 테마로 읽힙니다.", evidenceIds: ["saju:day-master", "astro:sun"], reflectionQuestion: "깊이 알고 싶은 나의 모습은 무엇인가요?" },
+      { section: "The Shadow", text: "한 가지에 몰두하려는 마음과 넓게 가려는 마음이 부딪힐 수 있습니다.", evidenceIds: ["astro:sun", "mbti:type"], reflectionQuestion: "내려놓지 못하고 있는 생각이 있나요?" },
+      { section: "The Heart", text: "관계에서는 온기와 호기심이라는 두 결을 살펴볼 수 있습니다.", evidenceIds: ["saju:day-master", "mbti:type"], reflectionQuestion: "가까운 사람에게 어떻게 관심을 전하나요?" },
+      { section: "The Path", text: "새로운 것을 찾아 깊이 다루는 일이 하나의 테마입니다.", evidenceIds: ["astro:sun", "mbti:type"], reflectionQuestion: "몰입했던 일에는 어떤 공통점이 있나요?" },
+      { section: "The Fortune", text: "돈과 안정의 의미를 돌아보는 상징적 테마이며, 투자 판단의 근거가 아닙니다.", evidenceIds: ["saju:day-master"], reflectionQuestion: "나는 무엇에 쓰는 것을 아깝지 않게 여기나요?" },
+    ],
+    limitations: ["모든 내용은 화면 확인을 위해 지어낸 예시입니다.", "출생 시간이 없어 일부 값은 낮 12시를 가정했습니다."],
+    yearAhead: {
+      year: 2027,
+      themes: [
+        { text: "곁에 둔 관심사를 더 또렷하게 밝혀 보는 테마로 읽어 볼 수 있습니다.", evidenceIds: ["saju:day-master"] },
+        { text: "깊이 파고들 한 가지를 골라 보는 테마를 떠올려 보세요.", evidenceIds: ["astro:sun"] },
+      ],
+    },
   },
 };
