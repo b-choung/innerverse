@@ -9,7 +9,7 @@ export function PerspectivePanel({ perspective, engine, evidence }: Props) {
   return (
     <article className="border-t border-foreground pt-4">
       <h3 className="text-section">{SYSTEM_LABELS[perspective.system]}</h3>
-      {engine.status === "partial" && <p className="text-caption font-semibold">일부 기본 시간 가정</p>}
+      {engine.evidence.some((item) => item.assumed) && <p className="text-caption font-semibold">일부 기본 시간 가정</p>}
       <ul className="mt-4 space-y-5">
         {perspective.claims.map((claim) => (
           <li key={claim.text}>
