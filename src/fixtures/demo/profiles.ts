@@ -45,8 +45,13 @@ export const fullProfile: DemoProfile = {
     schemaVersion: "demo-1",
     archetype: {
       title: "정원을 가꾸는 관찰자",
-      description: "세 관점의 테마를 엮어 만든 창작적 요약입니다. 유형이나 진단이 아닙니다.",
-      evidenceIds: ["saju:day-master", "astro:sun", "mbti:type"],
+      description: [
+        "세 관점을 겹쳐 보면, 충분히 살핀 뒤 자기 방향을 정하고 그것을 오래 가꾸는 사람의 모습이 그려집니다. 사주의 갑목과 토, 황소자리 태양, INFJ 선호가 각자의 말로 '자기 기준'과 '꾸준함'을 건드립니다.",
+        "관계에서는 두 결이 함께 보입니다. 게자리 상승궁과 INFJ의 I 선호는 조심스럽게 살피며 다가가는 모습을, 사자자리 달은 마음을 따뜻하게 드러내고 알아봐지기를 바라는 모습을 이야기합니다. 처음에는 조용해 보여도 안에는 표현하고 싶은 것이 많은 사람으로 읽어 볼 수 있습니다.",
+        "엇갈리는 지점은 손에 잡히는 안정과 아직 보이지 않는 의미 사이입니다. 익숙한 것을 지키려는 마음이 그려 둔 미래를 늦추는지, 오히려 받쳐 주는지 자신의 경험과 비교해 보세요.",
+        "이 설명은 세 관점의 테마를 엮어 만든 창작적 요약이며, 유형이나 진단이 아닙니다.",
+      ].join("\n\n"),
+      evidenceIds: ["saju:day-master", "saju:element", "astro:sun", "astro:moon", "astro:ascendant", "mbti:type"],
     },
     perspectives: [
       {
@@ -175,8 +180,13 @@ export const partialProfile: DemoProfile = {
     schemaVersion: "demo-1",
     archetype: {
       title: "작은 불빛의 탐구자",
-      description: "세 관점의 테마를 엮어 만든 창작적 요약입니다. 유형이나 진단이 아닙니다.",
-      evidenceIds: ["saju:day-master", "astro:sun"],
+      description: [
+        "세 관점을 겹쳐 보면, 겉으로 보이는 것에서 멈추지 않고 그 너머를 알고 싶어 하는 사람의 모습이 그려집니다. 정화의 가까이 비추는 불빛, 전갈자리 태양의 파고드는 힘, ENFP의 가능성을 떠올리는 선호가 여기서 만납니다.",
+        "호기심은 바깥으로 넓게 뻗고, 마음은 한곳에 깊이 머무는 두 움직임이 함께 있는 것으로 읽어 볼 수 있습니다. 새로운 사람과 일에서 힘을 얻다가도, 정말 중요한 것 앞에서는 말을 아끼고 끝까지 따져 보는 식입니다.",
+        "흥미가 여러 곳으로 나뉘는 것과 하나를 놓지 못하는 것 가운데 지금의 나에게 더 가까운 쪽은 어디인지 살펴보세요. 출생 시간이 없어, 시간에 따라 달라지는 달·상승궁·시주는 이 종합 설명에 쓰지 않았습니다.",
+        "이 설명은 세 관점의 테마를 엮어 만든 창작적 요약이며, 유형이나 진단이 아닙니다.",
+      ].join("\n\n"),
+      evidenceIds: ["saju:day-master", "astro:sun", "astro:mercury", "mbti:type"],
     },
     perspectives: [
       {

@@ -41,7 +41,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/report">)
         </nav>
         <p className="mt-8 text-caption text-muted-foreground">{name}의 리포트</p>
         <h1 className="mt-2 text-display">{report.archetype.title}</h1>
-        <p className="mt-4 max-w-reading">{report.archetype.description}</p>
+        <p className="mt-4 max-w-reading whitespace-pre-line">{report.archetype.description}</p>
         <EvidenceList ids={report.archetype.evidenceIds} evidence={evidence} />
         <div className="mt-8">
           <ProfileSummary input={input} />
