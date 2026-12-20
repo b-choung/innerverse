@@ -28,8 +28,9 @@ Phase 1의 라이브러리 평가 게이트 결과. 임시 폴더에서 설치 �
 
 `@fullstackfamily`의 불일치에는 라이브러리의 23시 처리 방식이 우리 결정과 다른 영향이 섞여 있을 수 있다. 원인을 나눠 분석하지 않았다.
 
-- 설정: `dayBoundary: 'splitJasi'`, `trueSolarTime: { longitude, applyEquationOfTime: false, applyHistoricalDst: true }`.
-- 입력 시각을 한국 시각으로 가정한다. **해외 출생은 현지 시각 → UTC → `Asia/Seoul` 벽시계로 환산해 넣고 경도는 출생지 값을 쓴다.** 6개 도시 각 1,000건 불일치 0.
+- 설정(2026-12-20 adapter에서 변경): `dayBoundary: 'splitJasi'`, `trueSolarTime: { longitude, applyEquationOfTime: false, applyHistoricalDst: false }`.
+- 입력에는 출생 순간의 UTC+9 고정 시각과 출생지 경도를 넣는다. 그러면 라이브러리의 절대 순간이 UTC와 같아지고, 시간대·서머타임 환산은 `Intl` 한 곳에서만 한다.
+- 이전 안(`Asia/Seoul` 벽시계 + `applyHistoricalDst: true`)은 서울의 서머타임 중복 시각에 걸린 해외 출생에서 1시간 어긋난다. 위 표는 이전 설정으로 잰 값이며, 새 설정은 `src/features/saju/calculate-saju.test.ts`로 확인한다.
 - 음력 생일은 먼저 `lunarToSolar`로 바꾼 뒤 같은 경로를 탄다.
 
 ## 점성술
