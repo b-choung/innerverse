@@ -41,4 +41,5 @@ localStorage는 opt-in 저장, schemaVersion 포함. 원본 출생 정보와 리
 - **모바일 메뉴:** shadcn Sheet 대신 Radix Dialog를 직접 사용한다(추가 아이콘 패키지와 토큰 밖 색상 방지).
 - **에이전트 파일:** `next.config.ts`에서 `agentRules`, `experimental.agentUpgrade`를 끈다. 지침은 CLAUDE.md에서 관리한다.
 - **가상 데이터:** `src/fixtures/demo/`는 화면 확인용이며 계산 검증용이 아니다. `pnpm check:fixtures`로 근거 참조 규칙을 확인한다.
-- **미도입:** runtime schema, 테스트 프레임워크, 애니메이션 라이브러리, 저장소. Phase 1에서 입력과 adapter를 만들 때 도입한다.
+- **입력 검증:** `src/features/profile/resolve-birth.ts`의 직접 작성한 검증을 쓴다. 테스트는 `pnpm test`(`node:test`).
+- **미도입:** 애니메이션 라이브러리, 저장소.

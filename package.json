@@ -12,11 +12,13 @@
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --test 'src/**/*.test.ts'",
     "check:fixtures": "node src/fixtures/demo/check.ts"
   },
   "dependencies": {
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",
+    "manseryeok": "2.0.0",
     "next": "16.5.3",
     "pretendard": "1.3.9",
     "radix-ui": "1.9.1",
