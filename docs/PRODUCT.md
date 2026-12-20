@@ -5,6 +5,9 @@ You are more than your stars, your signs, and your letters.
 
 Innerverse는 사주, 서양 점성술, MBTI를 조합하고 분석해 한 사람을 설명하는 서비스다. 각 관점의 근거와 공통점·긴장은 그 설명을 뒷받침한다.
 
+서비스의 역할은 사용자의 유능한 점쟁이다. 세 관점을 조합해 결론과 조언을 먼저, 분명하게 답한다. 사건이나 결과를 보장하지는 않는다.
+2026-12-20 결정. 대안: 가능성 표현과 성찰 질문 중심의 말투. 이유: 사용자는 비교 자료가 아니라 답을 원한다. 영향: CONTENT_GUIDE, INTERPRETATION의 말투 기준이 바뀌고, 질문에 답하는 The Oracle을 Phase 2 직후로 당긴다.
+
 사용자가 자신을 하나의 유형으로 단정하지 않고 여러 관점으로 탐색하도록 돕는다. 핵심 경험은 세 관점을 엮은 설명을 통해 자신을 입체적으로 돌아보는 것이며, 관점별 근거와 공통점·긴장으로 그 설명이 어디서 왔는지 확인할 수 있다.
 
 ## Audience & jobs
@@ -15,7 +18,8 @@ Innerverse는 사주, 서양 점성술, MBTI를 조합하고 분석해 한 사�
 ## Product pillars
 - Three perspectives: 각 체계의 근거와 결과를 독립적으로 제공.
 - The Intersection: 공통 테마, 상반된 관점, 정보 부족을 구분.
-- Reflection: 단정적 예언 대신 질문과 선택지를 제공.
+- Answer: 세 관점을 조합한 결론과 조언을 먼저 제공. 사건 보장은 하지 않는다.
+- Reflection: 답에 이어 자신의 경험과 맞춰 볼 질문을 제공.
 
 ## Content map
 | Section | Purpose |
