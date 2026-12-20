@@ -3,7 +3,7 @@ import { DEFAULT_BIRTH_TIME, type BirthInput } from "@/lib/domain/types";
 export function ProfileSummary({ input }: { input: BirthInput }) {
   const rows = [
     ["생년월일", `${input.date} (${input.calendar === "solar" ? "양력" : "음력"}${input.leapMonth ? ", 윤달" : ""})`],
-    ["출생 시간", input.time ?? `모름 (${DEFAULT_BIRTH_TIME} 가정)`],
+    ["출생 시간", input.time ? `${input.time}${input.timePrecision === "approximate" ? " (대략의 시간 기준)" : ""}` : `모름 (${DEFAULT_BIRTH_TIME} 가정)`],
     ["출생 도시", input.place.label],
     ["시간대", input.place.timezone],
     ["MBTI", input.mbti],

@@ -42,4 +42,4 @@ CSS custom properties를 단일 원천으로 두고 Tailwind 및 shadcn/ui에 �
 - **대비(배경 / surface 위):** foreground 12.7 / 10.9, muted-foreground 6.3 / 5.4, error 6.0 / 5.2, accent 3.7 / 3.2(큰 글자·장식만), gold 2.4 / 2.1(장식 전용, 의미 전달 금지), border 1.4 / 1.2(구분선만).
 - **글꼴 로딩:** Cormorant Garamond는 `next/font/google`(빌드 때 내려받아 자체 호스팅), 마루부리는 `next/font/local`, Pretendard는 패키지의 분할 글꼴 CSS. 대안: CDN. 이유: 방문자 요청이 외부로 나가지 않는다. 영향: 빌드에 네트워크가 필요하다.
 - **마루부리 라이선스:** 상업적 사용 가능, 글꼴 파일 유료 판매 금지(담당자 확인). 공개 배포 전 라이선스 전문을 `src/fonts/`에 추가한다.
-- **보류:** ChartFrame(실제 차트가 생길 때), BirthForm(Phase 1), 로고 심볼(별도 디자인 검토, 현재는 텍스트 워드마크).
+- **보류:** ChartFrame(실제 차트가 생길 때), 로고 심볼(별도 디자인 검토, 현재는 텍스트 워드마크).

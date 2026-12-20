@@ -25,7 +25,7 @@ export default function About() {
       </dl>
       <section className="space-y-4">
         <SectionHeading eyebrow="Privacy" title="개인정보 안내" />
-        <p>현재 예시 버전은 출생 정보를 입력받거나 저장하거나 외부로 전송하지 않습니다.</p>
+        <p>입력한 출생 정보는 브라우저 화면에서만 쓰며, 저장하거나 외부로 전송하지 않습니다.</p>
       </section>
       <section className="space-y-4">
         <SectionHeading eyebrow="Sources" title="자료 출처" />
