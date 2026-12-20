@@ -35,3 +35,11 @@ CSS custom properties를 단일 원천으로 두고 Tailwind 및 shadcn/ui에 �
 
 ## Accessibility
 키보드 접근, focus-visible, 의미론적 HTML, 입력 오류 연결, 색상 외 상태 표현, 차트 텍스트 요약. 360px 화면부터 검증한다.
+
+## 구현 기록 (2026-12-20, Phase 0)
+- **토큰:** `src/styles/tokens.css`가 단일 원천이고 `src/app/globals.css`에서 Tailwind에 매핑한다. Tailwind 기본 팔레트와 OS 다크 모드 반응은 껐다. 대안: 기본 팔레트 유지. 이유: 임의 색상 사용을 막는다.
+- **accent 이름:** 토큰 `--accent`(세이지)는 클래스에서 `sage`로 쓴다. shadcn의 `bg-accent`는 hover 배경이므로 surface에 연결했다.
+- **대비(배경 / surface 위):** foreground 12.7 / 10.9, muted-foreground 6.3 / 5.4, error 6.0 / 5.2, accent 3.7 / 3.2(큰 글자·장식만), gold 2.4 / 2.1(장식 전용, 의미 전달 금지), border 1.4 / 1.2(구분선만).
+- **글꼴 로딩:** Cormorant Garamond는 `next/font/google`(빌드 때 내려받아 자체 호스팅), 마루부리는 `next/font/local`, Pretendard는 패키지의 분할 글꼴 CSS. 대안: CDN. 이유: 방문자 요청이 외부로 나가지 않는다. 영향: 빌드에 네트워크가 필요하다.
+- **마루부리 라이선스:** 상업적 사용 가능, 글꼴 파일 유료 판매 금지(담당자 확인). 공개 배포 전 라이선스 전문을 `src/fonts/`에 추가한다.
+- **보류:** ChartFrame(실제 차트가 생길 때), BirthForm(Phase 1), 로고 심볼(별도 디자인 검토, 현재는 텍스트 워드마크).

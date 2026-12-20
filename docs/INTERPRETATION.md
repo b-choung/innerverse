@@ -48,3 +48,10 @@ shared/tension은 서로 다른 두 체계 이상의 실제 evidence를 참조�
 
 ## Oracle (later)
 프로필 및 검증된 해석을 컨텍스트로 사용. 사용자 질문을 분리하고 개인정보 최소화. 새 계산이 필요하면 adapter를 호출하거나 지원하지 않음을 안내. 채팅 기록 저장은 별도 동의.
+
+## 제안 필드 (proposed, 2026-12-20)
+`src/lib/domain/types.ts`에 반영했다. 확정은 Phase 2에서 한다.
+- `perspectives[].system`: `string` 대신 `'saju' | 'astrology' | 'mbti'`. 이유: `Evidence.system`과 일치.
+- `perspectives[].limitations`, `perspectives[].reflectionQuestion`: 콘텐츠 가이드의 '관점 → 근거 → 해석 → 제한 → 성찰 질문' 순서를 표현한다.
+- `topics[]`(The Self, Shadow, Heart, Path, Fortune): UX 흐름의 '주제별 성찰'을 표현한다.
+- `Evidence.assumed`: 기본 시간 가정값 표시. 규칙은 DOMAIN_MODEL의 '출생 시간 모름'을 따른다.

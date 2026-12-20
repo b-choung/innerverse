@@ -39,3 +39,9 @@ Header → Hero(Discover the universe within you.) → Three perspectives → In
 
 ## Acceptance
 모바일/키보드로 전체 흐름 완료 가능. 새로고침 후 저장 정책대로 복원. 삭제하면 로컬 정보 제거. 외부 전송 동의 없이 LLM 호출 금지.
+
+## 구현 기록 (2026-12-20, Phase 0)
+- `/explore`는 '준비 중' 안내이며 입력 폼은 Phase 1에서 만든다.
+- `/report`는 가상 리포트다. `?example=b`는 출생 시간을 모르는 예시이며 개인정보를 담지 않는다.
+- 상세 경로 `/report/*`와 입력 수정·삭제는 아직 없다.
+- `/report/personality`의 시스템 ID는 `mbti`다.

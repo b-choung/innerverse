@@ -34,3 +34,11 @@ localStorage는 opt-in 저장, schemaVersion 포함. 원본 출생 정보와 리
 
 ## Library evaluation gate
 만세력: 절기, 음력/윤달, 일주 경계, 시간대 지원. 점성술: ephemeris 정확성, 하우스, 라이선스, 배포 환경. Swiss Ephemeris는 라이선스 조건을 검토하기 전 채택하지 않는다. 신뢰할 수 있는 기준 데이터와 비교하고 차이를 기록한다.
+
+## 구현 기록 (2026-12-20, Phase 0)
+- **버전:** Next.js 16.5.3, React 19.3.1, TypeScript 5.9.3, Tailwind CSS 4.3.5, ESLint 9.39.5, pnpm 10. TypeScript 7과 ESLint 10은 린트 플러그인이 지원하지 않아 제외했다. ESLint 9는 지원이 종료되어 플러그인이 10을 지원하면 올린다.
+- **클래스 병합:** `cn`은 `src/lib/utils.ts`에서 가져온다. 패키지를 직접 import하면 커스텀 글자 크기(`text-section` 등)가 지워진다. shadcn 컴포넌트를 추가하면 import를 바꾼다.
+- **모바일 메뉴:** shadcn Sheet 대신 Radix Dialog를 직접 사용한다(추가 아이콘 패키지와 토큰 밖 색상 방지).
+- **에이전트 파일:** `next.config.ts`에서 `agentRules`, `experimental.agentUpgrade`를 끈다. 지침은 CLAUDE.md에서 관리한다.
+- **가상 데이터:** `src/fixtures/demo/`는 화면 확인용이며 계산 검증용이 아니다. `pnpm check:fixtures`로 근거 참조 규칙을 확인한다.
+- **미도입:** runtime schema, 테스트 프레임워크, 애니메이션 라이브러리, 저장소. Phase 1에서 입력과 adapter를 만들 때 도입한다.
