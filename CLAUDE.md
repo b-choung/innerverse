@@ -27,6 +27,7 @@ Innerverse는 사주, 서양 점성술, MBTI라는 서로 다른 해석 체계�
 | [UX flow](docs/UX_FLOW.md) | 라우팅, 화면, 사용자 흐름 |
 | [architecture](docs/ARCHITECTURE.md) | 기술 설계, API, 저장 |
 | [domain model](docs/DOMAIN_MODEL.md) | 계산, 데이터 계약 |
+| [engine research](docs/ENGINE_RESEARCH.md) | 계산 라이브러리, adapter 구현 |
 | [interpretation](docs/INTERPRETATION.md) | LLM, 프롬프트, 검증 |
 | [content guide](docs/CONTENT_GUIDE.md) | 사용자에게 노출되는 문장 |
 | [roadmap](docs/ROADMAP.md) | 단계별 범위, 완료 조건 |
