@@ -3,6 +3,8 @@
 ## Vision
 You are more than your stars, your signs, and your letters.
 
+Innerverse는 사주, 서양 점성술, MBTI를 조합하고 분석해 한 사람을 설명하는 서비스다. 각 관점의 근거와 공통점·긴장은 그 설명을 뒷받침한다.
+
 사용자가 자신을 하나의 유형으로 단정하지 않고 여러 관점으로 탐색하도록 돕는다. 핵심 경험은 결과를 받는 순간보다 서로 다른 관점의 공통점과 긴장을 발견하는 과정이다.
 
 ## Audience & jobs
