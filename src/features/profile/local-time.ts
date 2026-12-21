@@ -30,3 +30,12 @@ export function utcCandidates(timeZone: string, wall: number): number[] {
     .filter((utc) => wallClock(timeZone, utc) === wall)
     .sort((a, b) => a - b);
 }
+
+// utc가 속한 출생지 날짜의 첫 순간과 마지막 순간. 출생 시간을 모를 때 달라지는 값을 가려낸다.
+export function dayRange(timeZone: string, utc: number): [number, number] {
+  const date = new Date(wallClock(timeZone, utc)).toISOString().slice(0, 10);
+  const at = (time: string) => Date.parse(`${date}T${time}:00Z`);
+  const start = utcCandidates(timeZone, at("00:00"))[0] ?? utcBeforeTransition(timeZone, at("00:00"));
+  const end = utcCandidates(timeZone, at("23:59")).at(-1) ?? utcBeforeTransition(timeZone, at("23:59"));
+  return [start, end];
+}

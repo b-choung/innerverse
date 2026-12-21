@@ -1,7 +1,7 @@
 // 사주 4기둥 adapter. 기준: docs/DOMAIN_MODEL.md '계산 기준', docs/ENGINE_RESEARCH.md.
 import { calculateFourPillars } from "manseryeok";
 import type { EngineResult, Evidence } from "../../lib/domain/types.ts";
-import { utcBeforeTransition, utcCandidates, wallClock } from "../profile/local-time.ts";
+import { dayRange, wallClock } from "../profile/local-time.ts";
 import type { ResolvedBirth } from "../profile/resolve-birth.ts";
 
 export type SajuPillar = { ganji: string; elements: [string, string]; yinYang: [string, string]; assumed: boolean };
@@ -25,15 +25,6 @@ function pillarsAt(utc: number, longitude: number) {
   });
 }
 
-// 시간을 모를 때: 그날의 처음과 끝에서 연주·월주가 달라지면 확정할 수 없다.
-function dayRange({ timezone, utc }: ResolvedBirth): [number, number] {
-  const date = new Date(wallClock(timezone, utc)).toISOString().slice(0, 10);
-  const at = (time: string) => Date.parse(`${date}T${time}:00Z`);
-  const start = utcCandidates(timezone, at("00:00"))[0] ?? utcBeforeTransition(timezone, at("00:00"));
-  const end = utcCandidates(timezone, at("23:59")).at(-1) ?? utcBeforeTransition(timezone, at("23:59"));
-  return [start, end];
-}
-
 // 일주는 12:00 기준값을 쓰고, 날짜 경계가 되는 출생지 시계 시각을 알린다(2026-12-20 결정).
 function dayBoundaryWarning({ timezone, utc, longitude }: ResolvedBirth): string | null {
   // 지방 평균시의 자정이 시계로 몇 분인지. 음수면 자정 전이다.
@@ -49,7 +40,8 @@ function dayBoundaryWarning({ timezone, utc, longitude }: ResolvedBirth): string
 export function calculateSaju(birth: ResolvedBirth): EngineResult<SajuData> {
   const { utc, longitude, timeAssumed } = birth;
   const result = pillarsAt(utc, longitude);
-  const range = timeAssumed ? dayRange(birth).map((t) => pillarsAt(t, longitude)) : [];
+  // 시간을 모를 때: 그날의 처음과 끝에서 연주·월주가 달라지면 확정할 수 없다.
+  const range = timeAssumed ? dayRange(birth.timezone, utc).map((t) => pillarsAt(t, longitude)) : [];
 
   const pillar = (key: (typeof KEYS)[number]): SajuPillar => ({
     ganji: result[`${key}String`],
