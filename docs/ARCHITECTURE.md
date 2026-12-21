@@ -42,4 +42,5 @@ localStorage는 opt-in 저장, schemaVersion 포함. 원본 출생 정보와 리
 - **에이전트 파일:** `next.config.ts`에서 `agentRules`, `experimental.agentUpgrade`를 끈다. 지침은 CLAUDE.md에서 관리한다.
 - **가상 데이터:** `src/fixtures/demo/`는 화면 확인용이며 계산 검증용이 아니다. `pnpm check:fixtures`로 근거 참조 규칙을 확인한다.
 - **입력 검증:** `src/features/profile/resolve-birth.ts`의 직접 작성한 검증을 쓴다. 테스트는 `pnpm test`(`node:test`).
-- **미도입:** 애니메이션 라이브러리, 저장소.
+- **미도입:** 애니메이션 라이브러리.
+- **저장:** `src/features/profile/storage.ts`. 입력(BirthInput)만 저장하고 리포트는 입력으로 다시 계산한다. 대안: 리포트도 저장. 이유: 계산이 브라우저에서 즉시 끝나고, 저장하면 방법이 바뀔 때 낡은 값이 남는다.
