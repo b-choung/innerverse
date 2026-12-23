@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
+import { ResultView } from "@/features/result/result-view";
 import { ProfileSummary } from "@/features/report/profile-summary";
 import type { BirthInput } from "@/lib/domain/types";
 import { toPlace } from "./city-field";
@@ -54,6 +54,7 @@ export function BirthForm() {
   // 이 브라우저에 저장된 입력. 저장은 사용자가 켰을 때만 한다.
   const [saved, setSaved] = useState<BirthInput | null>(null);
   const [notice, setNotice] = useState("");
+  const [showResult, setShowResult] = useState(false);
 
   // 서버 렌더와 맞추려고 마운트 뒤에 브라우저 저장소를 읽는다.
   // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -94,6 +95,7 @@ export function BirthForm() {
     setDraft(fromInput(saved));
     setResolved(result.value);
     setNotice("");
+    setShowResult(true);
     go(3);
   };
 
@@ -111,6 +113,10 @@ export function BirthForm() {
   };
 
   const props = { draft, errors, update: (patch: Partial<Draft>) => setDraft((current) => ({ ...current, ...patch })) };
+
+  if (showResult && resolved) {
+    return <ResultView birth={resolved} input={toInput(draft)} onEdit={() => setShowResult(false)} />;
+  }
 
   return (
     <form method="post" onSubmit={submit} noValidate className="space-y-6">
@@ -155,7 +161,6 @@ export function BirthForm() {
               </span>
             </span>
           </label>
-          <p className="font-semibold">세 가지를 조합한 답은 아직 준비 중입니다.</p>
         </>
       )}
       <p role="status" className="text-caption">
@@ -170,8 +175,8 @@ export function BirthForm() {
         {step < 3 ? (
           <Button type="submit">다음</Button>
         ) : (
-          <Button asChild variant="link">
-            <Link href="/about">해석 체계와 한계 보기</Link>
+          <Button type="button" onClick={() => setShowResult(true)}>
+            결과 보기
           </Button>
         )}
       </div>
