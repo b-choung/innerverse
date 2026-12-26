@@ -4,6 +4,8 @@
 export type System = "saju" | "astrology" | "mbti";
 export type Calendar = "solar" | "lunar";
 
+export const MBTI_TYPES = ["ISTJ", "ISFJ", "INFJ", "INTJ", "ISTP", "ISFP", "INFP", "INTP", "ESTP", "ESFP", "ENFP", "ENTP", "ESTJ", "ESFJ", "ENFJ", "ENTJ"];
+
 export type BirthInput = {
   date: string; // YYYY-MM-DD in selected calendar
   calendar: Calendar;

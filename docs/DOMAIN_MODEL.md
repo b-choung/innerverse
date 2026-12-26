@@ -65,3 +65,8 @@ type EngineResult<T> = {
 
 ## Validation fixtures
 일반 출생, 음력 윤달, 절기 직전/직후, 자정, DST 경계, 시간 모름, 좌표 누락(입력 거부), 극지방, MBTI 미입력(입력 거부). 각 fixture는 출처·방법·기대값을 기록한다. 실제 사용자 출생 정보는 fixture로 사용하지 않는다.
+
+## 출생 시간 불확실성과 payload (2026-12-26)
+- 계산기는 시간 불확실성을 `assumed`(시간 모름으로 하루 안에 값이 바뀜)와 경고 문장으로만 알린다. 외부 전송 전에는 [INTERPRETATION](INTERPRETATION.md)의 `basis`(computed, near_boundary, approximate_time, default_time, self_reported)로 바꾼다.
+- 시간 모름에서 일주·일간은 12:00 값을 확정으로 쓰되(2026-12-20 결정) 외부 전송과 해석에서는 `default_time`으로 구분한다. 규칙은 바뀌지 않았고 표시만 추가했다.
+- '대략'은 현재 계산기에서 정확한 시간과 똑같이 계산한다. 오차 폭이 정의되어 있지 않아 payload 단계에서 ±2시간으로 가정해 흔들리는 항목을 표시한다(임시). 계산기가 오차 폭을 직접 받는 방식은 별도 작업으로 분리한다.

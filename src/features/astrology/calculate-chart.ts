@@ -13,7 +13,7 @@ import type { EngineResult, Evidence } from "../../lib/domain/types.ts";
 import { dayRange } from "../profile/local-time.ts";
 import type { ResolvedBirth } from "../profile/resolve-birth.ts";
 
-const SIGNS = "양 황소 쌍둥이 게 사자 처녀 천칭 전갈 사수 염소 물병 물고기".split(" ").map((name) => `${name}자리`);
+export const SIGNS = "양 황소 쌍둥이 게 사자 처녀 천칭 전갈 사수 염소 물병 물고기".split(" ").map((name) => `${name}자리`);
 const BODIES = [
   ["sun", Planet.Sun, "태양"],
   ["moon", Planet.Moon, "달"],

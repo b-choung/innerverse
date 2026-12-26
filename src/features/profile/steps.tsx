@@ -1,4 +1,4 @@
-import type { BirthInput, Calendar } from "@/lib/domain/types";
+import { MBTI_TYPES, type BirthInput, type Calendar } from "@/lib/domain/types";
 import { CityField, type PlaceDraft } from "./city-field";
 import { RadioGroup, SelectField, TextField } from "./fields";
 import type { BirthErrors } from "./resolve-birth";
@@ -16,8 +16,6 @@ export type Draft = {
 };
 
 type Props = { draft: Draft; errors: BirthErrors; update: (patch: Partial<Draft>) => void };
-
-const MBTI = ["ISTJ", "ISFJ", "INFJ", "INTJ", "ISTP", "ISFP", "INFP", "INTP", "ESTP", "ESFP", "ENFP", "ENTP", "ESTJ", "ESFJ", "ENFJ", "ENTJ"];
 
 export function DateStep({ draft, errors, update }: Props) {
   const numeric = (key: "year" | "month" | "day", label: string, maxLength: number) => (
@@ -88,7 +86,7 @@ export function MbtiStep({ draft, errors, update }: Props) {
   return (
     <SelectField label="MBTI 유형" value={draft.mbti} onChange={(event) => update({ mbti: event.target.value })} error={errors.mbti}>
       <option value="">선택해 주세요</option>
-      {MBTI.map((type) => (
+      {MBTI_TYPES.map((type) => (
         <option key={type}>{type}</option>
       ))}
     </SelectField>
