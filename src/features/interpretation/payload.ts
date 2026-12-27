@@ -12,9 +12,9 @@ export const MAX_BODY_BYTES = 4096;
 export const APPROXIMATE_WINDOW_MS = 2 * 36e5;
 const EXACT_WINDOW_MS = 6e4; // 계산기의 절입·별자리 경계 경고와 같은 ±1분
 
-const STEMS = [..."갑을병정무기경신임계"];
-const BRANCHES = [..."자축인묘진사오미신유술해"];
-const ELEMENTS = [..."목목화화토토금금수수"];
+export const STEMS = [..."갑을병정무기경신임계"];
+export const BRANCHES = [..."자축인묘진사오미신유술해"];
+export const ELEMENTS = [..."목목화화토토금금수수"];
 const GANJI = new Set(STEMS.flatMap((s, i) => BRANCHES.filter((_, j) => i % 2 === j % 2).map((b) => s + b)));
 const DAY_MASTERS = new Set(STEMS.map((s, i) => s + ELEMENTS[i]));
 

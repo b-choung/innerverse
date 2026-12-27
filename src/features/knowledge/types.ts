@@ -52,3 +52,12 @@ export type Relation = {
   restrictions: Restriction[]; // 각 근거 제한의 합집합
   use: Use; // 가장 제한적인 사용 범위
 };
+
+// L1 규칙 속성: 해석 체계가 정한 분류이며 과학적으로 검증된 성격 특성이 아니다. 값은 코드 표(attributes.ts)가 단일 기준이다.
+export type Attribute = {
+  aid: string; // 'a:saju:stem:갑'
+  system: System;
+  subject: { type: string; key: string };
+  props: Record<string, string>;
+  sources: SourceRef[];
+};
