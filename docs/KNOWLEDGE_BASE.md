@@ -360,6 +360,17 @@ type Relation = {
 - **K6 예산 관리:** 각 체계의 최소 한 항목 유지는 유효하고 조회 가능한 자료가 있을 때만 적용한다(미승인, 보류, 없는 자료로 채우지 않는다). 제외 순서는 basis뿐 아니라 주제 관련성과 필수 여부도 고려한다. 예산 초과와 자료 부족은 반환 결과에 표시한다.
 - **K1 구현 메모:** `use`는 가장 제한적인 값, `restrictions`는 각 근거 제한의 합집합이다. 이 순서는 사용 범위의 제한 정도이며 신뢰도 순위가 아니다. withheld는 basis가 아니므로 규칙표가 거부한다.
 
+### K2 구현 명세 (`src/features/knowledge/load.ts`, 가상 자료 `src/fixtures/knowledge/base.ts`)
+- **모드:** `resolveMode`는 서버 설정 `KNOWLEDGE_MODE`가 정확히 `dev`이고 `NODE_ENV`가 production이 아닐 때만 dev다. 없음, 오타, 대소문자 차이, production은 모두 public이다. 요청 값에서 모드를 받는 경로는 없다.
+- **public 조회:** `channel: 'content'`이고 `review.status: 'approved'`인 유효 자료만 반환한다. 나머지는 `excluded`에 이유(`not_content`, `not_approved`)와 함께 남기며 오류가 아니다. 대체하지 않는다.
+- **오류:** 구조, 허용 값, 허용되지 않은 필드(체계 간 대응 필드 포함), ID 중복, 없는 출처 참조, 검토 상태와 출처 상태의 모순은 `KnowledgeValidationError`이고 문제를 모아서 알린다. 검증은 모드와 무관하게 먼저 실행한다.
+- **검토 상태 요건(`reviewProblems`):** source_checked = 존재가 확인된 출처에 `unchecked`가 아닌 근거 확인. reviewed = 위에 `review.by`, 이용 조건이 `unknown`이 아닌 출처. approved = 위에 작성자 초안(`author-draft`)이 아닌 출처에서 `supports`. 이 요건이 승인 정책의 최소 정의이며 더 복잡한 승인 절차는 만들지 않았다.
+- **진입점 분리:** `loadKnowledge(data)`는 mode 인자가 없는 서버 진입점이고 환경 설정으로만 모드를 정한다. `selectKnowledge(data, mode)`는 테스트용 순수 로더이며 production 제한을 적용하지 않으므로 endpoint와 서버 코드는 `loadKnowledge`만 쓴다. 요청 값을 `selectKnowledge`의 mode로 넘기지 않는다(endpoint 설계 시 명시).
+- **작성자 초안:** 문장을 직접 썼는지와 출처가 있는지는 별개다. 직접 쓴 문장도 실제로 확인한 외부 출처가 `supports`하고 다른 요건을 채우면 approved가 될 수 있다. 출처가 부족하다는 이유로 요건을 완화하지 않으며 미검증 자료는 dev에서만 쓴다.
+- **이용 방식:** `quoted` 항목은 근거로 참조한 모든 출처가 `public-domain` 또는 `licensed`여야 한다. 참고·재작성(`own-work`)은 `copyrighted-no-copy` 출처도 허용한다. `licensed`가 어떤 이용(인용, 복제, 재배포)을 허용하는지는 `Source.rights`로 표현하지 못한다. 필요해지면 허용 이용 목록 필드를 추가하는 방안을 검토한다(지금은 추가하지 않음).
+- **fixture 격리:** production 코드는 `src/fixtures`를 import하지 않으며(테스트로 확인) 공개용이 없어도 fixture를 로드하지 않는다. 배포 환경에서 fixture가 사용자 리포트에 섞이지 않는지는 endpoint 통합 테스트에서 검증한다.
+- **후속 검증:** endpoint 구현 시 배포 환경에서 `KNOWLEDGE_MODE`가 설정되어도 production에서는 public임을 확인한다. 실제 배포 환경의 모드 강제는 아직 검증하지 않았다.
+
 ## 12. 미해결 사항과 추가 결정 항목
 
 **결정됨(2026-12-27):** 일주·일간 정책 유지, 지배성 트랙 분리와 일관 정책, 원소·양식 집계 대상, 지지 합충형 제외, 주제어 도입 시점, 검토 상태 4단계, 출처 표시 방식, 평가 계획 A/B/C. 앞의 '결정 기록' 참조.
