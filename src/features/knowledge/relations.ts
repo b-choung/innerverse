@@ -8,13 +8,12 @@ import type { Relation, RelationSource, SourceRef } from "./types.ts";
 export const RELATION_SOURCES: SourceRef[] = [{ sourceId: "S-SJ-1", support: "supports" }]; // 십성 분류 규칙, 천간합 5쌍
 
 const POSITIONS = ["year", "month", "day", "hour"] as const;
-type Position = (typeof POSITIONS)[number];
 // 오행 상생(왼쪽이 오른쪽을 생함)과 상극(왼쪽이 오른쪽을 극함)
 const GENERATES: Record<string, string> = { 목: "화", 화: "토", 토: "금", 금: "수", 수: "목" };
 const CONTROLS: Record<string, string> = { 목: "토", 토: "수", 수: "화", 화: "금", 금: "목" };
 // 일간 기준 오행 관계 → [음양 일치, 음양 불일치]
 const NAMES = { same: ["비견", "겁재"], produces: ["식신", "상관"], controls: ["편재", "정재"], controlledBy: ["편관", "정관"], producedBy: ["편인", "정인"] } as const;
-const COMBINATIONS = ["갑기", "을경", "병신", "정임", "무계"]; // 천간합 5쌍. 합의 존재만 기록하고 합화는 다루지 않는다
+export const COMBINATIONS = ["갑기", "을경", "병신", "정임", "무계"]; // 천간합 5쌍. 합의 존재만 기록하고 합화는 다루지 않는다
 
 // 십성은 방향이 있다: 대상 천간이 일간에 대해 갖는 관계다(대상 → 일간 방향의 십성은 만들지 않는다).
 export function tenGod(dayMaster: string, target: string): string {
@@ -29,16 +28,17 @@ export function tenGod(dayMaster: string, target: string): string {
 export type Skipped = { reason: "day_master_missing" | "day_master_mismatch" };
 export type Detected = { relations: Relation[]; skipped: Skipped[] };
 
-type Slot = { evidence: PayloadEvidence[]; stem: string }; // 위치의 천간을 정하는 데 쓴 모든 근거
+export type Position = (typeof POSITIONS)[number];
+export type Slot = { evidence: PayloadEvidence[]; stem: string }; // 위치의 천간을 정하는 데 쓴 모든 근거
 const stemOf = (value: string): string => {
   const s = [...value][0];
   if (!attributeOf("stem", s)) throw new Error(`천간을 읽을 수 없다: ${value}`);
   return s;
 };
 
-// 입력은 검증된 payload의 사주 evidence뿐이다. 보류된 evidence는 payload에 값이 없어 그 위치의 관계는 만들어지지 않는다.
-// 일간은 saju:day-master를 기준으로 하고 saju:day의 천간과 대조한다. 어긋나면 일간이 걸린 관계는 만들지 않고 skipped에 남긴다.
-export function detectRelations(payload: Pick<Payload, "evidence">): Detected {
+// 입력은 검증된 payload의 사주 evidence뿐이다. 보류된 evidence는 payload에 값이 없어 그 위치는 만들어지지 않는다.
+// 일간은 saju:day-master를 기준으로 하고 saju:day의 천간과 대조한다. 어긋나면 일간 위치를 만들지 않고 skipped에 남긴다.
+export function readStems(payload: Pick<Payload, "evidence">): { slots: Map<Position, Slot>; skipped: Skipped[] } {
   const byId = new Map(payload.evidence.map((e) => [e.id, e]));
   const skipped: Skipped[] = [];
   const slots = new Map<Position, Slot>();
@@ -55,7 +55,11 @@ export function detectRelations(payload: Pick<Payload, "evidence">): Detected {
     if (consistent) slots.set("day", { evidence: day ? [master, day] : [master], stem }); // 대조에 쓴 일주의 basis도 제한에 반영한다
     else skipped.push({ reason: "day_master_mismatch" });
   }
+  return { slots, skipped };
+}
 
+export function detectRelations(payload: Pick<Payload, "evidence">): Detected {
+  const { slots, skipped } = readStems(payload);
   const make = (rid: string, kind: string, result: string, from: Slot[]): Relation => {
     const sources: RelationSource[] = from.flatMap((s) => s.evidence.map((e) => ({ evidenceId: e.id, basis: e.basis })));
     return { rid, kind, result, sources, ...propagate(sources) };

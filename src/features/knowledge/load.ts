@@ -4,7 +4,7 @@ import type { Knowledge, Source } from "./types.ts";
 
 export type KnowledgeBase = { sources: Source[]; knowledge: Knowledge[] };
 export type Mode = "public" | "dev";
-export type Excluded = { kid: string; reason: "not_content" | "not_approved" };
+export type Excluded = { kid: string; system: Knowledge["system"]; layer: Knowledge["layer"]; subject: Knowledge["subject"]; reason: "not_content" | "not_approved" };
 export type LoadResult = { mode: Mode; items: Knowledge[]; excluded: Excluded[] };
 
 export class KnowledgeValidationError extends Error {
@@ -144,6 +144,7 @@ export function validateKnowledgeBase(data: unknown): KnowledgeBase {
 // 순수 로더: 모드를 인자로 받는다(테스트용). 이 함수는 production 제한을 적용하지 않으므로 서버 진입점이 직접 쓰지 않는다.
 // 유효하지만 이 모드에서 못 쓰는 자료는 excluded로 돌려주고(오류 아님), 구조가 잘못된 자료는 validate가 던진다.
 // 공개용이 없어도 fixture나 미승인 자료로 대체하지 않는다.
+const id = ({ kid, system, layer, subject }: Knowledge) => ({ kid, system, layer, subject });
 export function selectKnowledge(data: unknown, mode: Mode): LoadResult {
   const base = validateKnowledgeBase(data);
   const sorted = [...base.knowledge].sort((a, b) => (a.kid < b.kid ? -1 : 1));
@@ -151,8 +152,8 @@ export function selectKnowledge(data: unknown, mode: Mode): LoadResult {
   const items: Knowledge[] = [];
   const excluded: Excluded[] = [];
   for (const k of sorted) {
-    if (k.channel !== "content") excluded.push({ kid: k.kid, reason: "not_content" });
-    else if (k.review.status !== "approved") excluded.push({ kid: k.kid, reason: "not_approved" });
+    if (k.channel !== "content") excluded.push({ ...id(k), reason: "not_content" });
+    else if (k.review.status !== "approved") excluded.push({ ...id(k), reason: "not_approved" });
     else items.push(k);
   }
   return { mode, items, excluded };

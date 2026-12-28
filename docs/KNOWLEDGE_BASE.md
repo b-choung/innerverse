@@ -387,6 +387,15 @@ type Relation = {
 - **불확실성:** K1 `propagate`를 그대로 쓰며 관계에 참여한 근거의 제한만 전파한다. 일간이 `default_time`이어도 연간·월간 사이의 합은 `standard`다.
 - **규칙 출처(S-SJ-1):** 천간합 5쌍은 한국어 위키백과 '천간'(간합 서술), 십성 분류(오행 관계 × 음양 일치)와 일간×천간 100칸 표는 '사주명리학'을 2026-12-27에 열람해 확인했다. 테스트는 이 표와 `manseryeok`의 `getTenGod`를 기대값으로 쓴다. 내부 일관성이며 고전 문헌 기준의 정확성을 검증한 것이 아니다. 위키백과 이용 조건은 미확인이다.
 
+### K5 구현 명세 (`src/features/knowledge/lookup.ts`, 가상 자료 `src/fixtures/knowledge/lookup.ts`)
+- **진입점:** `lookup(payload, loaded)`는 K2 로더가 검증·선택한 `LoadResult`만 받는 순수 함수다(원시 Knowledge 배열을 받지 않아 승인 정책을 다시 정하거나 우회하지 않음). 공개용 진입점은 `lookupKnowledge(payload, data)`이며 mode 인자가 없고 `loadKnowledge`(서버 설정)를 거친다.
+- **조회 키(`subject.type`/`key`):** 사주 `stem`·`branch`(유효한 갑자만 `splitGanji`로 분해), `day-master`(일간 역할, 값은 천간), 관계 지식은 `Relation.kind`/`result`(`ten-god`/`편관`, `stem-combination`/`갑기합`). 점성술 `planet`(sun…pluto), `angle`(ascendant, midheaven), `sign`(별자리 값). MBTI `type`(16유형), `preference`(글자 하나; 유형의 글자에서 파생되며 같은 Evidence에 연결). 천체×별자리 조합 항목은 두지 않는다.
+- **연결(`Link`):** 같은 `kid`의 본문은 한 번만 담고 근거별 연결을 둔다: `from`(`evidenceId` 또는 `relationId`), `role`, `attributeId`(K3 규칙 속성, 참고용), `sources`, `causes`, `restrictions`, `use`. Evidence 연결은 K1 `propagate`로, 관계 연결은 관계에 이미 적용된 값을 그대로 가져온다. 한 근거의 제한을 다른 근거에 적용하지 않는다.
+- **일간·일주:** K4와 같은 `readStems`를 쓴다. 일간이 일주와 어긋나면 일간 위치, 일주 지지, 관계 지식을 조회하지 않고 `skipped`를 그대로 전달한다.
+- **누락 구분:** 조회 키에 자료가 없으면 `missing`, 자료는 있으나 현재 모드에서 쓸 수 없으면(`not_content`/`not_approved`) `unavailable`이다(로더의 `excluded`에 `system`, `layer`, `subject`를 추가해 대조). 보류된 Evidence는 조회 키가 만들어지지 않아 어느 쪽에도 들어가지 않는다. 대체 조회는 하지 않는다. 허용되지 않은 값(payload 검증을 통과했다면 없음)은 예외다.
+- **결정론:** 항목은 `kid`, 연결은 근거 id와 역할, 누락은 조회 키로 정렬한다. 관련성 점수와 토큰 예산은 K6에서 다룬다.
+- **가상 자료 커버리지:** `lookupFixture()`는 허용 조회 키마다 95개를 만든다. 테스트의 "누락 0"은 조회 키 생성 경로의 커버리지이며 실제 콘텐츠 커버리지가 아니다.
+
 ## 12. 미해결 사항과 추가 결정 항목
 
 **결정됨(2026-12-27):** 일주·일간 정책 유지, 지배성 트랙 분리와 일관 정책, 원소·양식 집계 대상, 지지 합충형 제외, 주제어 도입 시점, 검토 상태 4단계, 출처 표시 방식, 평가 계획 A/B/C. 앞의 '결정 기록' 참조.
