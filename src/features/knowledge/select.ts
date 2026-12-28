@@ -3,6 +3,7 @@
 import type { System } from "../../lib/domain/types.ts";
 import type { Item, Link, Lookup } from "./lookup.ts";
 import type { Relation } from "./types.ts";
+import { transferKnowledge } from "./transfer.ts";
 
 export const DEFAULT_ESTIMATED_TOKEN_BUDGET = 1500; // 임시 추정 예산(2026-12-27 승인). 실측 전에는 상한 준수를 보증하지 않는다.
 const ASCII_TOKENS_PER_CHAR = 0.3; // 가정값(미실측)
@@ -15,13 +16,9 @@ export function estimateTokens(text: string): number {
   return Math.ceil(sum);
 }
 
-// 전송 대상으로 가정한 직렬화: kid, 본문, 범위, 근거별 연결(근거·역할·제한·사용 범위), 필요한 파생 관계.
-// 출처·검토 상태·attributeId·causes(sources의 basis로 알 수 있음)·진단 정보는 보내지 않으므로 포함하지 않는다.
-// 최종 LLM 전송 스키마가 정해지면 이 직렬화와 추정값을 다시 맞춰야 한다. 원본 payload와 시스템 프롬프트의 비용은 포함하지 않는다.
-const linkOut = ({ from, role, sources, restrictions, use }: Link) => ("relationId" in from ? { from, role, restrictions, use } : { role, sources, restrictions, use }); // 관계 연결의 근거는 관계 항목에, Evidence 연결의 from은 sources[0]과 같아 생략한다
-const relationOut = ({ rid, kind, result, sources, restrictions, use }: Relation) => ({ rid, kind, result, sources, restrictions, use });
-const estimatedTokensOf = (items: Item[], relations: Relation[]) =>
-  estimateTokens(JSON.stringify({ knowledge: items.map((i) => ({ kid: i.kid, text: i.text, scope: i.scope, links: i.links.map(linkOut) })), relations: relations.map(relationOut) }));
+// 추정 대상은 P2의 실제 전송 직렬화(transfer.ts)에서 지식 부분(범위 사전 포함)만이다. 파생 관계는 A/B/C 조건 공통 입력이라 예산에 넣지 않는다.
+// 출처·검토 상태·attributeId·causes·진단 정보는 보내지 않으므로 포함하지 않는다. 원본 payload, 규칙 속성, 공통 관계, 시스템 프롬프트 비용은 포함하지 않는다.
+const estimatedTokensOf = (items: Item[]) => estimateTokens(JSON.stringify(transferKnowledge(items)));
 
 const neededRelations = (items: Item[], all: Relation[]) => {
   const ids = new Set(items.flatMap((i) => i.links.flatMap((l) => ("relationId" in l.from ? [l.from.relationId] : []))));
@@ -47,13 +44,13 @@ const SYSTEMS = ["saju", "astrology", "mbti"] as const;
 export function selectWithinBudget(found: Lookup, estimatedTokenBudget = DEFAULT_ESTIMATED_TOKEN_BUDGET): Selection {
   if (!Number.isFinite(estimatedTokenBudget) || estimatedTokenBudget <= 0) throw new Error("추정 토큰 예산은 양수여야 한다");
   const all = [...found.items].sort((a, b) => cmp(a.kid, b.kid));
-  const before = estimatedTokensOf(all, neededRelations(all, found.relations));
+  const before = estimatedTokensOf(all);
   // 체계마다 보존할 항목 하나(조회 가능한 자료가 있는 체계만): 우선순위가 가장 높은 항목, 같으면 연결이 많은 것, 그래도 같으면 kid가 앞선 것.
   const keep = (system: System) => all.filter((i) => i.system === system).sort((a, b) => tier(b) - tier(a) || b.links.length - a.links.length || cmp(a.kid, b.kid))[0];
   const protectedKids = new Set(SYSTEMS.flatMap((s) => keep(s) ?? []).map((i) => i.kid));
   let items = all;
   const omitted: Omitted[] = [];
-  const cost = () => estimatedTokensOf(items, neededRelations(items, found.relations));
+  const cost = () => estimatedTokensOf(items);
   const count = (list: Item[], system: System) => list.filter((i) => i.system === system).length;
   // 1단계: core를 남기고 extended부터 뺀다(우선순위 낮은 항목, 연결이 적은 항목, kid 순).
   const extendedFirst = all.filter((i) => i.text.extended !== undefined).sort((a, b) => tier(a) - tier(b) || a.links.length - b.links.length || cmp(a.kid, b.kid));
