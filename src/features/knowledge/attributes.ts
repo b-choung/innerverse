@@ -6,7 +6,7 @@ import type { Attribute, Source } from "./types.ts";
 
 // 확인 상태는 docs/KNOWLEDGE_BASE.md 5절과 같다. 위키백과 라이선스는 개별 확인하지 않아 unknown이다(사실 대조에만 사용, 문장 복사 없음).
 export const ATTRIBUTE_SOURCES: Source[] = [
-  { id: "S-SJ-1", kind: "reference", title: "한국어 위키백과 천간·지지", existence: "confirmed", rights: { status: "unknown", note: "라이선스 개별 확인 안 함. 사실 대조에만 사용" }, checkedAt: "2026-12-27" },
+  { id: "S-SJ-1", kind: "reference", title: "한국어 위키백과 천간·지지·사주명리학(십성 표)", existence: "confirmed", rights: { status: "unknown", note: "라이선스 개별 확인 안 함. 사실 대조에만 사용" }, checkedAt: "2026-12-27" },
   { id: "S-AS-2", kind: "reference", title: "영어 위키백과 Astrological sign", existence: "confirmed", rights: { status: "unknown", note: "라이선스 개별 확인 안 함. 사실 대조에만 사용" }, checkedAt: "2026-12-27" },
 ];
 
