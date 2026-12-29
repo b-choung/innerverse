@@ -13,7 +13,8 @@
     "lint": "eslint . --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --test 'src/**/*.test.ts'",
-    "check:fixtures": "node src/fixtures/demo/check.ts"
+    "check:fixtures": "node src/fixtures/demo/check.ts",
+    "interpret:dev": "node scripts/interpret-dev.ts"
   },
   "dependencies": {
     "celestine": "0.10.0",

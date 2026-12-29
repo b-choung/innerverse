@@ -160,3 +160,29 @@ Sonnet으로 시작하고 평가 결과에 따라 Haiku로 낮춘다. 모델 ID�
 - 참조 무결성: Relation ID는 그 관계의 원본 Evidence를 주장이 모두 포함해야 하고, Knowledge ID는 유효한 연결 중 적어도 하나가 주장의 Evidence(또는 인용한 Relation)와 이어져야 한다(이어진 연결이 없으면 `knowledge_unlinked`). 지식의 사용 범위는 주장에 실제로 이어진 연결만 본다. 구조 확인일 뿐 의미 정확성을 보증하지 않는다.
 - 종합 결론(archetype, shared·tension)은 `reference_only` 근거·관계·이어진 지식을 쓰지 못하고, 보조 근거(`approximate_time`)만으로 구성할 수 없다. 개별 관점은 `reference_only` 근거를 참고로 언급할 수 있다.
 - `insufficient`는 근거 부족을 밝히는 항목이라 체계 수와 사용 범위를 제한하지 않는다. 보류된 Evidence 참조는 이 경우에도 거부한다.
+
+## P3 개발용 호출 경로 (2026-12-28, 실제 호출은 아직 하지 않음)
+구현: `src/features/interpretation/api.ts`(호출·결과 분류·비용), `scripts/interpret-dev.ts`(개발 스크립트, `pnpm interpret:dev`). SDK 없이 Node 내장 fetch를 쓴다(새 패키지 없음, SDK의 자동 재시도 기본값 2회도 없음).
+
+### 공식 문서 확인(2026-12-28, platform.claude.com/docs)
+| 항목 | 확인 내용 | 문서 |
+|---|---|---|
+| 모델 | Sonnet 계열 최신은 `claude-sonnet-5-6`(고정 스냅샷, 별칭 동일). 컨텍스트 1M, 최대 출력 128K, 종료 예정은 2027-12-21 이전이 아님 | models/overview |
+| 단가 | Sonnet 5.6: 입력 $2, 출력 $10 / MTok. 캐시 쓰기 5분 $2.50·1시간 $4, 캐시 읽기 $0.10. 배치 50% 할인(쓰지 않음). 1M 컨텍스트가 표준 가격 | about-claude/pricing |
+| thinking | adaptive thinking이 항상 켜져 있고(`thinking: disabled`는 400) 출력 토큰·`max_tokens`에 포함된다. 기본 effort는 `medium` | build-with-claude/effort, thinking |
+| 구조화 출력 | `output_config.format = {type:"json_schema", schema}`. Sonnet 5.6 지원(stable) | structured-outputs |
+| 스키마 범위 | 지원: object·array·string 등, `enum`·`const`, `required`, `additionalProperties:false`(필수), `minItems` 0·1. 거부(400): `maxItems`와 minItems 0·1 밖의 배열 제약, 숫자 제약, `oneOf`, 재귀. `minLength`·`maxLength`는 받지만 **강제하지 않는다** | structured-outputs/schema-rules |
+| 응답 확인 | `stop_reason`이 `end_turn`일 때만 파싱한다. `max_tokens`(thinking 포함)·`refusal`·`schema_enforcement_failed`(드묾, 과금될 수 있음)는 스키마와 맞지 않을 수 있다. 스키마 컴파일이 일시적으로 안 되면 529가 올 수 있다 | handling-stop-reasons, troubleshooting |
+| 사용량 | 응답 `usage`: `input_tokens`, `output_tokens`, `cache_creation_input_tokens`(+`cache_creation` 5m/1h), `cache_read_input_tokens`. 사전 계산은 `count_tokens`(무료, 분당 제한, API 키 필요) | api/messages/create, token-counting |
+| 요청 | 헤더 `anthropic-version: 2026-10-21`, 인증은 `Authorization: Bearer <키>`(레거시 `x-api-key`도 가능). 이 버전에서 `temperature`·`top_p`·`top_k`를 보내면 400이다 | api/versioning, api-keys |
+| 오류·timeout | 413, 429, 500, 504 `timeout_error`, 529 `overloaded_error`. 오류 JSON에 `request_id`. SDK 기본은 재시도 2회이며 비스트리밍 요청이 10분을 넘을 것으로 예상되면 거부한다. 긴 요청은 스트리밍을 권장한다 | api/errors |
+| 데이터 | Sonnet 5.6은 30일 보존 의무 대상(Covered Model)이 아니다. 대화 내용은 기본적으로 보존하지 않고, 보존된 데이터는 명시적 허가 없이 학습에 쓰지 않는다. 구조화 출력은 스키마만 최대 24시간 캐시한다 | manage-claude/api-and-data-retention |
+
+### 첫 호출 설정(제안)
+프로필 정확한시간(INFJ), 조건 B, `claude-sonnet-5-6`, `max_tokens` 16,000(thinking 포함), `effort: medium`(기본값을 명시), 비스트리밍, timeout 360초, 호출 1회, 재시도 0회, 다른 모델로 전환 없음. 생성용 스키마는 내부 검증 스키마에서 `maxItems`만 빼며, 길이·개수 상한은 `validateInterpretation`이 그대로 검사한다(완화하지 않음). 예상 입력 약 8,100 토큰(글자 수 기반 가정값, 구조화 출력 지시문 제외), 예상 최대 비용 약 $0.18(입력 $0.016 + 출력 16,000 전부 사용 $0.16, 캐시·재시도 없음 가정).
+
+### 결과 분류와 기록
+`ok`, `parse_failed`, `schema_mismatch`, `reference_invalid`, `max_tokens`, `refusal`, `schema_enforcement_failed`, `other_stop`, `api_error`, `timeout`. 기록(`RunRecord`): 프로필·조건·모델·프롬프트/입력/출력/API 버전·`max_tokens`·effort·추정 입력 토큰(가정값)·**API가 돌려준 실제 사용량**·지연·stop reason·HTTP 상태·요청 ID·비용과 계산 기준·결과·오류. 요청 전문, API 키, 출생 정보는 기록하지 않는다. 스크립트는 기록·리포트·원문을 `.local/interpretation/`에만 저장하며 Git에 포함되지 않는다(`.gitignore`).
+
+### 확인하지 못한 것
+실제 Korean 토큰 비율(추정은 가정값), 이 계정의 속도 제한 등급, thinking이 쓰는 토큰의 실제 분량, 이 스키마의 컴파일 성공 여부와 첫 호출 지연, 키 종류별 Bearer 인증 동작, Commercial Terms 전문, 구조화 출력의 한국어 긴 문자열 품질. 첫 호출로 확인한다.
