@@ -1,6 +1,7 @@
 // P3: 개발용 Messages API 호출(서버 측, 개발 스크립트 전용). 공개 endpoint가 아니며 자동 재시도·모델 전환·캐시를 하지 않는다.
 // 기준: Claude API 공식 문서(2026-12-28 확인), docs/INTERPRETATION.md 'P3'. SDK를 설치하지 않고 내장 fetch만 쓴다.
 // API 키는 호출자가 환경 변수에서 읽어 넘긴다. 요청 본문, 키, 원시 출생 정보는 결과 기록에 넣지 않는다.
+import { createHash } from "node:crypto";
 import { estimateTokens } from "../knowledge/select.ts";
 import type { LlmInput } from "./input.ts";
 import { INPUT_VERSION } from "./input.ts";
@@ -50,6 +51,12 @@ export function estimateRun(request: ReturnType<typeof buildRequest>, c: CallCon
   return { estimatedInputTokens: inputTokens, maxOutputTokens: c.maxTokens, maxCost: costOf(c.model, { inputTokens, outputTokens: c.maxTokens, cacheWriteTokens5m: 0, cacheWriteTokens1h: 0, cacheReadTokens: 0 }) };
 }
 
+// 조건(A/B/C)이 달라도 같아야 하는 요청 설정의 지문. 모델·한도·effort·API 버전·시스템 프롬프트·생성 스키마만 해시하며 사용자 입력(user 메시지)은 포함하지 않는다.
+export function settingsFingerprint(request: ReturnType<typeof buildRequest>, c: CallConfig): string {
+  const fixed = { model: c.model, maxTokens: c.maxTokens, effort: c.effort, timeoutMs: c.timeoutMs, apiVersion: API_VERSION, stream: false, cache: false, retries: 0, system: request.system, schema: generationSchema(request.outputSchema) };
+  return createHash("sha256").update(JSON.stringify(fixed)).digest("hex").slice(0, 16);
+}
+
 export type Outcome = "ok" | "parse_failed" | "schema_mismatch" | "reference_invalid" | "max_tokens" | "refusal" | "schema_enforcement_failed" | "other_stop" | "api_error" | "timeout";
 export type RunRecord = {
   profile: string;
@@ -61,6 +68,12 @@ export type RunRecord = {
   apiVersion: string;
   maxTokens: number;
   effort: string;
+  // 요청한 설정(우리가 보낸 값). 서버가 확인한 값이 아니다. 서버가 돌려준 값은 responseModel·rawUsage·stopReason 등 아래 필드뿐이다.
+  requested: { model: string; maxTokens: number; effort: string; timeoutMs: number; apiVersion: string; structuredOutput: "json_schema"; stream: false; cache: false; retries: 0 };
+  settingsFingerprint: string;
+  responseModel: string | null; // 응답 본문의 model. 없으면 null
+  rawUsage: Record<string, unknown> | null; // API가 돌려준 usage 원본(가공 없음)
+  thinkingTokens: number | null; // usage에 thinking 항목이 있을 때만. 없으면 null(계산하지 않음). 비용 계산에는 쓰지 않는다: thinking은 output_tokens에 이미 포함
   estimatedInputTokens: number; // 글자 수 기반 추정(가정값)
   usage: Usage | null; // API가 돌려준 실제 사용량
   latencyMs: number;
@@ -83,6 +96,17 @@ type Json = Record<string, unknown>;
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 const asObj = (v: unknown): Json => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Json) : {});
 const clip = (s: unknown) => String(s ?? "").slice(0, 300);
+// 오류 문구에 키가 섞여 들어가지 않게 한다. 서버 오류 문구가 요청 일부를 되풀이할 가능성은 배제하지 못하므로 .local 결과도 민감 파일로 다룬다.
+const scrub = (s: string, key: string) => (key ? s.split(key).join("[redacted]") : s).replace(/sk-ant-[A-Za-z0-9_-]+/g, "[redacted]").replace(/Bearer\s+\S+/gi, "Bearer [redacted]");
+// usage에 thinking 항목(키 이름에 thinking 포함, 숫자)이 최상위 또는 한 단계 안쪽에 있을 때만 읽는다. 없으면 null.
+function thinkingOf(u: Json | null): number | null {
+  if (!u) return null;
+  for (const [k, v] of Object.entries(u)) {
+    if (/thinking/i.test(k) && typeof v === "number") return v;
+    if (typeof v === "object" && v !== null) for (const [k2, v2] of Object.entries(v)) if (/thinking/i.test(k2) && typeof v2 === "number") return v2;
+  }
+  return null;
+}
 
 function usageOf(body: Json): Usage | null {
   const u = asObj(body.usage);
@@ -100,13 +124,17 @@ export async function callInterpretation(args: { profile: string; condition: str
   if (!args.apiKey) throw new MissingApiKeyError();
   if (!MODEL_PRICING[config.model]) throw new Error(`허용되지 않은 모델: ${config.model}`);
   const doFetch = args.fetchImpl ?? fetch;
-  const base: Omit<RunRecord, "usage" | "latencyMs" | "stopReason" | "httpStatus" | "requestId" | "cost" | "outcome" | "errors"> = {
+  const base: Omit<RunRecord, "usage" | "responseModel" | "rawUsage" | "thinkingTokens" | "latencyMs" | "stopReason" | "httpStatus" | "requestId" | "cost" | "outcome" | "errors"> = {
     profile: args.profile, condition: args.condition, model: config.model, promptVersion: PROMPT_VERSION, inputVersion: INPUT_VERSION, outputVersion: OUTPUT_VERSION, apiVersion: API_VERSION,
-    maxTokens: config.maxTokens, effort: config.effort, estimatedInputTokens: estimateRun(args.request, config).estimatedInputTokens,
+    maxTokens: config.maxTokens, effort: config.effort,
+    requested: { model: config.model, maxTokens: config.maxTokens, effort: config.effort, timeoutMs: config.timeoutMs, apiVersion: API_VERSION, structuredOutput: "json_schema", stream: false, cache: false, retries: 0 },
+    settingsFingerprint: settingsFingerprint(args.request, config), estimatedInputTokens: estimateRun(args.request, config).estimatedInputTokens,
   };
   const done = (r: Partial<RunRecord> & Pick<RunRecord, "outcome">, started: number, report: Interpretation | null = null, rawText: string | null = null): RunResult => {
     const usage = r.usage ?? null;
-    return { record: { ...base, usage, latencyMs: Math.round(performance.now() - started), stopReason: null, httpStatus: null, requestId: null, cost: usage ? costOf(config.model, usage) : null, errors: [], ...r }, report, rawText };
+    const rec = { ...base, usage, responseModel: null, rawUsage: null, thinkingTokens: null, latencyMs: Math.round(performance.now() - started), stopReason: null, httpStatus: null, requestId: null, cost: usage ? costOf(config.model, usage) : null, errors: [], ...r };
+    rec.errors = rec.errors.map((e) => ({ ...e, message: scrub(e.message, args.apiKey ?? "") }));
+    return { record: rec, report, rawText };
   };
   const started = performance.now();
   let res: Response;
@@ -137,7 +165,8 @@ export async function callInterpretation(args: { profile: string; condition: str
     return done({ outcome: timeout ? "timeout" : "api_error", httpStatus: res.status, requestId: requestId ?? (typeof body.request_id === "string" ? body.request_id : null), errors: [{ code: clip(err.type) || "http_error", message: clip(err.message) }] }, started);
   }
   const stopReason = typeof body.stop_reason === "string" ? body.stop_reason : null;
-  const common = { httpStatus: res.status, requestId, stopReason, usage: usageOf(body) };
+  const rawUsage = Object.keys(asObj(body.usage)).length ? asObj(body.usage) : null;
+  const common = { httpStatus: res.status, requestId, stopReason, usage: usageOf(body), rawUsage, thinkingTokens: thinkingOf(rawUsage), responseModel: typeof body.model === "string" ? body.model : null };
   const blocks = Array.isArray(body.content) ? body.content.map(asObj) : [];
   const out = blocks.filter((b) => b.type === "text").map((b) => String(b.text ?? "")).join("");
   if (stopReason === "max_tokens") return done({ ...common, outcome: "max_tokens", errors: [{ code: "max_tokens", message: "출력 토큰 상한에서 중단되었다(thinking 포함)" }] }, started, null, out || null);

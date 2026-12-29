@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { POC_PROFILES, pocPayload } from "../../fixtures/knowledge/profiles.ts";
 import { selectKnowledge, validateKnowledgeBase } from "../knowledge/load.ts";
 import { POC_BASE } from "../knowledge/poc-content.ts";
-import { API_URL, buildApiBody, callInterpretation, costOf, estimateRun, FIRST_CALL_CONFIG, generationSchema, MissingApiKeyError, MODEL_PRICING, type RunResult } from "./api.ts";
+import { API_URL, buildApiBody, callInterpretation, costOf, estimateRun, FIRST_CALL_CONFIG, generationSchema, MissingApiKeyError, MODEL_PRICING, settingsFingerprint, type RunResult } from "./api.ts";
 import { buildConditions } from "./input.ts";
 import { OUTPUT_JSON_SCHEMA, type Interpretation } from "./output.ts";
 import { buildRequest } from "./prompt.ts";
@@ -151,4 +151,44 @@ test("일반 테스트·빌드에서 API가 호출되지 않는다: 호출 코�
   assert.ok(!/--confirm/.test(JSON.stringify(pkg)));
   assert.ok(readFileSync(".gitignore", "utf8").split("\n").includes(".local/"));
   assert.ok(readFileSync("scripts/interpret-dev.ts", "utf8").includes('process.argv.includes("--confirm")'));
+});
+
+test("P4-1: 요청한 설정과 응답에서 확인한 값을 구분해 기록하고 thinking을 계산하지 않는다", async () => {
+  const body = ok(JSON.stringify(report()), { model: "claude-sonnet-5-6-returned", usage: { input_tokens: 7000, output_tokens: 4000, cache_creation_input_tokens: 0, cache_read_input_tokens: 0, service_tier: "standard" } });
+  const r = (await run(fakeFetch(200, body))).record;
+  assert.equal(r.responseModel, "claude-sonnet-5-6-returned"); // 응답 본문 값. 요청한 모델은 requested.model
+  assert.equal(r.requested.model, FIRST_CALL_CONFIG.model);
+  assert.deepEqual(r.requested, { model: "claude-sonnet-5-6", maxTokens: 16000, effort: "medium", timeoutMs: 360000, apiVersion: "2026-10-21", structuredOutput: "json_schema", stream: false, cache: false, retries: 0 });
+  assert.deepEqual(r.rawUsage, body.usage); // 원본 그대로
+  assert.equal(r.thinkingTokens, null); // 제공되지 않으면 null. 계산하지 않는다
+  const cost = r.cost?.usd;
+  const withThinking = (await run(fakeFetch(200, ok(JSON.stringify(report()), { usage: { ...body.usage, output_tokens_details: { thinking_tokens: 1500 } } })))).record;
+  assert.equal(withThinking.thinkingTokens, 1500);
+  assert.equal(withThinking.cost?.usd, cost); // thinking은 output_tokens에 이미 포함. 비용에 더하지 않는다
+  const noModel = (await run(fakeFetch(200, ok(JSON.stringify(report()), { usage: undefined })))).record;
+  assert.equal(noModel.rawUsage, null);
+  assert.equal(noModel.responseModel, null);
+});
+
+test("P4-1: 오류 문구에 API 키가 섞여도 기록에 남지 않는다", async () => {
+  const leak = { error: { type: "invalid_request_error", message: `bad header Bearer ${KEY} / ${KEY} / sk-ant-api03-abcDEF_123` } };
+  const r = await run(fakeFetch(400, leak));
+  const text = JSON.stringify(r);
+  assert.ok(!text.includes(KEY) && !text.includes("sk-ant-api03") && !/Bearer sk-/.test(text));
+  assert.ok(text.includes("[redacted]"));
+  const thrown = await run((async () => { throw new Error(`connect failed with ${KEY}`); }) as unknown as typeof fetch);
+  assert.ok(!JSON.stringify(thrown).includes(KEY));
+});
+
+test("P4-1: A/B/C는 Knowledge 외 요청 설정 지문이 같고 설정이 바뀌면 지문이 바뀐다", () => {
+  const { A, C } = buildConditions(pocPayload("정확한시간"), selectKnowledge(validateKnowledgeBase(POC_BASE), "dev"));
+  const fp = (i: typeof A, c = FIRST_CALL_CONFIG) => settingsFingerprint(buildRequest(i), c);
+  assert.equal(fp(A), fp(B));
+  assert.equal(fp(C), fp(B));
+  assert.notEqual(fp(B, { ...FIRST_CALL_CONFIG, maxTokens: 8000 }), fp(B));
+  assert.notEqual(fp(B, { ...FIRST_CALL_CONFIG, effort: "high" }), fp(B));
+  assert.ok(!settingsFingerprint(request, FIRST_CALL_CONFIG).includes("1994")); // 해시일 뿐이며 사용자 입력을 포함하지 않는다
+  assert.equal(A.knowledge, undefined); // 조건 차이는 Knowledge뿐이다
+  assert.deepEqual({ ...A, knowledge: undefined }, { ...B, knowledge: undefined });
+  assert.deepEqual({ ...C, knowledge: undefined }, { ...B, knowledge: undefined });
 });
